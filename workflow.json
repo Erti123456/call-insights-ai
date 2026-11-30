@@ -1,0 +1,556 @@
+{
+  "name": "Call-Insights-AI",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e7c28e60-0456-4600-aacc-ef2a23672fd0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "db183a95-a54f-47b3-b943-df5f63433b87",
+      "name": "Download file"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "text": "You are a professional customer support call analyst.\n\nAnalyze the provided Slovak audio recording. Consider both the spoken content and audible vocal characteristics, including tone of voice, speaking speed, pauses, pitch, and emotional intensity.\n\nFocus on the customer, not the support agent.\n\nReturn only valid JSON with the following structure:\n\n{\n  \"sentiment\": \"positive | neutral | negative\",\n  \"dominantEmotion\": \"\",\n  \"initialEmotion\": \"\",\n  \"finalEmotion\": \"\",\n  \"emotionIntensity\": 0,\n  \"satisfactionScore\": null,\n  \"emotionTrend\": \"improving | stable | worsening | unknown\",\n  \"category\": \"\",\n  \"issueResolved\": null,\n  \"requiresFollowUp\": null,\n  \"priority\": \"low | medium | high | critical\",\n  \"summary\": \"\",\n  \"recommendation\": \"\",\n  \"audioEvidence\": \"\",\n  \"confidence\": \"low | medium | high\"\n}\n\nRules:\n- Emotional intensity: 0–10.\n- Estimated customer satisfaction: 0–10.\n- Distinguish emotional intensity from customer satisfaction.\n- Consider emotional changes throughout the conversation.\n- Write the category, summary, recommendation and audio evidence in Slovak.\n- Select only one value for each category.\n- Use null or unknown when there is insufficient evidence.\n- If the speakers cannot be reliably distinguished, indicate uncertainty.\n- Treat inferred emotions and satisfaction as estimates, not facts.\n- Do not invent information.\n- Do not include Markdown or text outside the JSON.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "4974ae2b-b9b5-4aa2-b40a-91c0e13f2994",
+      "name": "Analyze audio",
+      "executeOnce": false,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "First sheet (reselect)"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "fileId"
+          ],
+          "schema": [
+            {
+              "id": "fileId",
+              "displayName": "fileId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fileName",
+              "displayName": "fileName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "analyzedAt",
+              "displayName": "analyzedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dominantEmotion",
+              "displayName": "dominantEmotion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "initialEmotion",
+              "displayName": "initialEmotion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "finalEmotion",
+              "displayName": "finalEmotion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "emotionIntensity",
+              "displayName": "emotionIntensity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "satisfactionScore",
+              "displayName": "satisfactionScore",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "emotionTrend",
+              "displayName": "emotionTrend",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "issueResolved",
+              "displayName": "issueResolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requiresFollowUp",
+              "displayName": "requiresFollowUp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recommendation",
+              "displayName": "recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "audioEvidence",
+              "displayName": "audioEvidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "b06e0afd-c7af-4ca2-a5cb-3f6e6590532c",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const text = $json.content.parts[0].text;\n\nconst cleaned = text\n  .replace(/^```(?:json)?\\s*/i, '')\n  .replace(/\\s*```$/, '')\n  .trim();\n\nconst analysis = JSON.parse(cleaned);\nconst file = $('Filter new recordings').item.json;\n\nreturn {\n  json: {\n    ...analysis,\n    fileId: file.id,\n    fileName: file.name,\n    analyzedAt: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "7d34ea0f-ebe6-45f0-b291-631f0765317b",
+      "name": "make the report from ai clean"
+    },
+    {
+      "parameters": {
+        "jsCode": "const calls = $input.all().map(item => item.json);\n\nconst scores = calls\n  .map(call => call.satisfactionScore)\n  .filter(score => score !== null && score !== undefined && score !== '')\n  .map(Number)\n  .filter(score => Number.isFinite(score) && score >= 0 && score <= 10);\n\nconst averageSatisfaction = scores.length\n  ? scores.reduce((sum, score) => sum + score, 0) / scores.length\n  : null;\n\nconst statistics = {\n  totalCalls: calls.length,\n\n  averageSatisfaction: averageSatisfaction === null\n    ? null\n    : Number(averageSatisfaction.toFixed(2)),\n\n  positiveCalls: calls.filter(c => c.sentiment === 'positive').length,\n  neutralCalls: calls.filter(c => c.sentiment === 'neutral').length,\n  negativeCalls: calls.filter(c => c.sentiment === 'negative').length,\n\n  resolvedCalls: calls.filter(c => c.issueResolved === true).length,\n  unresolvedCalls: calls.filter(c => c.issueResolved === false).length,\n\n  followUpCalls: calls.filter(c => c.requiresFollowUp === true).length,\n\n  criticalCalls: calls.filter(c => c.priority === 'critical').length,\n\n  priorityCalls: calls.filter(\n    c => ['high', 'critical'].includes(c.priority)\n  )\n};\n\nreturn {\n  json: statistics\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "7664ec30-0c40-412d-a794-d50e1e37db2f",
+      "name": "create one report in json"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst stats = $input.first().json;\n\n// Protect HTML from unexpected characters in AI responses.\nconst escape = (value) => String(value ?? \"Neznáme\")\n  .replace(/&/g, \"&amp;\")\n  .replace(/</g, \"&lt;\")\n  .replace(/>/g, \"&gt;\")\n  .replace(/\"/g, \"&quot;\")\n  .replace(/'/g, \"&#39;\");\n\nconst date = new Date().toLocaleDateString(\"sk-SK\", {\n  timeZone: \"Europe/Bratislava\"\n});\n\nconst card = (label, value, color = \"#14243b\") => `\n  <td width=\"50%\" style=\"padding:8px\">\n    <div style=\"background:#f1f5f9;padding:18px;border-radius:8px\">\n      <div style=\"color:#64748b;font-size:13px\">${label}</div>\n      <strong style=\"font-size:28px;color:${color}\">\n        ${escape(value)}\n      </strong>\n    </div>\n  </td>\n`;\n\nconst bar = (label, count, color) => {\n  const percentage = stats.totalCalls\n    ? Math.round(count / stats.totalCalls * 100)\n    : 0;\n\n  return `\n    <p>${label}: ${count} (${percentage}%)</p>\n    <div style=\"background:#e2e8f0;height:12px\">\n      <div style=\"background:${color};width:${percentage}%;height:12px\">\n      </div>\n    </div>\n  `;\n};\n\nconst priorityCalls = (stats.priorityCalls ?? [])\n  .map(call => `\n    <div style=\"border-left:4px solid #dc2626;\n                background:#fff5f5;padding:16px;margin-bottom:12px\">\n\n      <strong>${escape(call.category)}</strong>\n\n      <p>Priorita: ${escape(call.priority)}</p>\n\n      <p>Spokojnosť: ${escape(call.satisfactionScore)}/10</p>\n\n      <p>${escape(call.summary)}</p>\n\n      <p><strong>Odporúčanie:</strong>\n        ${escape(call.recommendation)}\n      </p>\n\n      <small>${escape(call.fileName)}</small>\n    </div>\n  `).join(\"\");\n\nconst html = `\n<div style=\"background:#f1f5f9;padding:20px;\n            font-family:Arial,sans-serif;color:#14243b\">\n\n  <div style=\"max-width:680px;margin:auto;background:white\">\n\n    <div style=\"background:#14243b;color:white;padding:28px\">\n      <h1>Call-Insights AI</h1>\n      <p>Report zákazníckych telefonátov | ${date}</p>\n    </div>\n\n    <div style=\"padding:24px\">\n\n      <h2>Prehľad výsledkov</h2>\n\n      <table width=\"100%\" cellspacing=\"0\">\n        <tr>\n          ${card(\"Analyzované hovory\", stats.totalCalls)}\n          ${card(\"Odhad spokojnosti\",\n            stats.averageSatisfaction == null\n              ? \"N/A\"\n              : stats.averageSatisfaction + \"/10\")}\n        </tr>\n        <tr>\n          ${card(\"Pozitívne hovory\", stats.positiveCalls, \"#16a34a\")}\n          ${card(\"Negatívne hovory\", stats.negativeCalls, \"#dc2626\")}\n        </tr>\n        <tr>\n          ${card(\"Vyriešené prípady\", stats.resolvedCalls, \"#16a34a\")}\n          ${card(\"Nevyriešené prípady\", stats.unresolvedCalls, \"#dc2626\")}\n        </tr>\n        <tr>\n          ${card(\"Vyžadujú kontaktovanie\", stats.followUpCalls)}\n          ${card(\"Kritické prípady\", stats.criticalCalls, \"#dc2626\")}\n        </tr>\n      </table>\n\n      <h2>Rozloženie sentimentu</h2>\n\n      ${bar(\"Pozitívny\", stats.positiveCalls, \"#16a34a\")}\n      ${bar(\"Neutrálny\", stats.neutralCalls, \"#94a3b8\")}\n      ${bar(\"Negatívny\", stats.negativeCalls, \"#dc2626\")}\n\n      <h2>Hovory s vysokou prioritou</h2>\n\n      ${priorityCalls || \"<p>Žiadne hovory s vysokou prioritou.</p>\"}\n\n      <hr style=\"border:0;border-top:1px solid #e2e8f0\">\n\n      <p style=\"font-size:12px;color:#64748b;text-align:center\">\n        Automaticky vygenerované systémom Call-Insights AI.\n        <br>\n        Spokojnosť a sentiment predstavujú odhady AI.\n      </p>\n\n    </div>\n  </div>\n</div>\n`;\n\nreturn [{\n  json: {\n    subject: `Call-Insights AI | Report | ${date}`,\n    html\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        0
+      ],
+      "id": "cd64f5b7-4c64-4672-a722-a2b473007a5b",
+      "name": "convert into html"
+    },
+    {
+      "parameters": {
+        "sendTo": "recipient@example.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2464,
+        0
+      ],
+      "id": "986b771f-252a-4cb0-a18d-e4606c0121ca",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "First sheet (reselect)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "2537534c-fe40-4105-a8a3-d0dc58b0b64b",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const files = $('Search files and folders').all();\n\nconst processedIds = new Set(\n  $input.all().map(item => item.json.fileId)\n);\n\nreturn files.filter(file => !processedIds.has(file.json.id));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "b95bce7a-1622-4b17-b051-588107b1740b",
+      "name": "Filter new recordings"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "trashed = false",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_DRIVE_FOLDER_ID",
+            "mode": "id"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "id",
+            "mimeType",
+            "name"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ba57f00b-ca80-436e-966b-dff2257d580a",
+      "name": "Search files and folders"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        -192
+      ],
+      "id": "fa0b45bb-98be-4dd7-8c72-5073dfe34acc",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "make the report from ai clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "create one report in json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "make the report from ai clean": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create one report in json": {
+      "main": [
+        [
+          {
+            "node": "convert into html",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convert into html": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter new recordings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter new recordings": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Bratislava",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
